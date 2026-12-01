@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>DOOM: РАЗЛОМ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="view">
+  <canvas id="game" width="480" height="270" tabindex="0"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="objective"><span class="tag">ЗАДАЧА</span><span id="objectiveText">—</span></div>
+    <div id="minimapWrap"><canvas id="minimap" width="156" height="156"></canvas></div>
+    <div id="bossBar" class="hidden">
+      <div id="bossName">ВЛАДЫКА РАЗЛОМА</div>
+      <div class="bar"><div id="bossFill"></div></div>
+    </div>
+    <div id="messages"></div>
+    <div id="crosshair"><i></i><i></i><i></i><i></i></div>
+    <div id="hitmarker"></div>
+    <div id="levelToast" class="hidden"></div>
+
+    <div id="bottomBar">
+      <div class="hudCell">
+        <span class="hudLabel">ЗДОРОВЬЕ</span>
+        <span id="hpVal" class="hudBig">100</span>
+      </div>
+      <div class="hudCell">
+        <span class="hudLabel">БРОНЯ</span>
+        <span id="armorVal" class="hudBig armor">0</span>
+      </div>
+      <div class="hudCell weaponCell">
+        <span id="weaponName" class="hudWeapon">ПИСТОЛЕТ</span>
+        <div class="ammoLine"><span id="ammoVal" class="hudAmmo">60</span><span id="ammoType" class="hudAmmoType">патроны</span></div>
+      </div>
+      <div class="hudCell rightCell">
+        <span class="hudLabel">УРОВЕНЬ <b id="lvlVal">1</b> <span id="pointsVal" class="points">0 очк.</span></span>
+        <div class="xpbar"><div id="xpFill"></div></div>
+      </div>
+    </div>
+
+    <div id="damageFlash"></div>
+    <div id="healFlash"></div>
+    <div id="vignette"></div>
+    <div id="scanlines"></div>
+  </div>
+  </div>
+
+  <div id="screen-layer">
+
+    <section id="screen-title" class="screen active">
+      <div class="title-bg"></div>
+      <div class="title-inner">
+        <div class="title-kicker">НЕОФИЦИАЛЬНЫЙ ФАН-ПРОЕКТ · 2149</div>
+        <h1 class="game-title">DOOM<span>РАЗЛОМ</span></h1>
+        <div class="title-sub">АД НЕ ЖДЁТ</div>
+        <div class="menu">
+          <button data-action="newgame">НОВАЯ ИГРА</button>
+          <button data-action="chapter2" id="btnChapter2" class="hidden chapter">ГЛАВА II · ПОСЛЕДНИЙ КРУГ</button>
+          <button data-action="continue" id="btnContinue">ПРОДОЛЖИТЬ</button>
+          <button data-action="help">УПРАВЛЕНИЕ</button>
+          <button data-action="toggle-sound" id="btnSound">ЗВУК: ВКЛ</button>
+          <button data-action="fullscreen" id="btnFullscreen">ПОЛНЫЙ ЭКРАН: ВЫКЛ</button>
+        </div>
+        <div class="title-foot">Чистый HTML5 + Canvas · мышь и клавиатура · наушники рекомендуются</div>
+        <div class="title-foot title-lock" id="chapterHint">ГЛАВА II ОТКРОЕТСЯ ПОСЛЕ ПРОХОЖДЕНИЯ ГЛАВЫ I НА «КОШМАРЕ»</div>
+      </div>
+    </section>
+
+    <section id="screen-difficulty" class="screen">
+      <div class="panel wide">
+        <div class="storyTag" id="diffTag">ГЛАВА I · ПРИЗЫВ</div>
+        <h2>ВЫБЕРИ СЛОЖНОСТЬ</h2>
+        <p class="muted">Разлом не делает скидок. Но ты можешь выбрать, насколько глубоко он тебя сломает.</p>
+        <div class="diffGrid">
+          <button class="diffBtn" data-diff="easy"><b>РАЗМИНКА</b><span>Враги слабее и медленнее. Для первого знакомства с адом.</span></button>
+          <button class="diffBtn" data-diff="normal"><b>ВЕТЕРАН</b><span>Честный бой. Так задумано.</span></button>
+          <button class="diffBtn" data-diff="nightmare"><b>КОШМАР</b><span>Враги злее, быстрее и больнее. Только для психов.</span></button>
+        </div>
+        <div class="panel-actions"><button class="ghost" data-action="title">НАЗАД</button></div>
+      </div>
+    </section>
+
+    <section id="screen-intro" class="screen">
+      <div class="panel storyPanel">
+        <div class="storyTag" id="introTag">ВХОДЯЩАЯ ПЕРЕДАЧА · UAC «АРЕС-7»</div>
+        <h2 id="introTitle">2149 ГОД. ОРБИТА МАРСА.</h2>
+        <div id="introBody">
+          <p>Станция «Арес-7» замолчала двенадцать часов назад. Последняя передача — крик, молитва и слово, которого не должно существовать в человеческом языке: <em>«Разлом открыт»</em>.</p>
+          <p>Ты — штурмовик UAC, позывной <b>«Палач»</b>. Приказ прост: высадиться, найти выживших, закрыть Разлом.</p>
+          <p>Но в коридорах станции уже не люди. И чем глубже ты спускаешься, тем меньше вокруг остаётся чего-то человеческого.</p>
+          <p class="accent">Убей всё, что дышит адом. Закрой Разлом. Постарайся остаться собой.</p>
+        </div>
+        <div class="panel-actions"><button data-action="start-run">ПРИНЯТЬ БОЙ</button></div>
+      </div>
+    </section>
+
+    <section id="screen-briefing" class="screen">
+      <div class="panel storyPanel">
+        <div class="storyTag" id="briefTag">УРОВЕНЬ 1</div>
+        <h2 id="briefTitle">—</h2>
+        <p id="briefText">—</p>
+        <div class="briefGrid">
+          <div><span>ЗАДАЧА</span><b id="briefObjective">—</b></div>
+          <div><span>УГРОЗЫ</span><b id="briefThreats">—</b></div>
+          <div><span>СНАРЯЖЕНИЕ</span><b id="briefLoadout">—</b></div>
+        </div>
+        <div class="panel-actions">
+          <button data-action="deploy">В БОЙ</button>
+          <button class="ghost" data-action="open-upgrades-brief">УЛУЧШЕНИЯ <span id="briefPoints" class="ptsBadge">0</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-pause" class="screen">
+      <div class="panel">
+        <h2>ПАУЗА</h2>
+        <div class="menu">
+          <button data-action="resume">ПРОДОЛЖИТЬ</button>
+          <button data-action="open-upgrades">УЛУЧШЕНИЯ <span id="pausePoints" class="ptsBadge">0</span></button>
+          <button data-action="settings">НАСТРОЙКИ</button>
+          <button data-action="help">УПРАВЛЕНИЕ</button>
+          <button class="danger" data-action="quit-level">ПОКИНУТЬ УРОВЕНЬ</button>
+        </div>
+        <p class="hint">Esc — вернуться в игру. Прогресс сохраняется на старте каждого уровня.</p>
+      </div>
+    </section>
+
+    <section id="screen-upgrades" class="screen">
+      <div class="panel wide">
+        <div class="upHead">
+          <h2>ПРОКАЧКА</h2>
+          <div class="upPoints">ОЧКОВ: <b id="upPoints">0</b></div>
+        </div>
+        <p class="muted">Каждый новый уровень Палача даёт очко улучшения. Вкладывай в то, что поможет выжить.</p>
+        <div id="upgradeGrid" class="upgradeGrid"></div>
+        <div class="panel-actions">
+          <button data-action="close-upgrades">НАЗАД</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-help" class="screen">
+      <div class="panel wide">
+        <h2>УПРАВЛЕНИЕ</h2>
+        <div class="helpGrid">
+          <div class="helpRow"><kbd>W A S D</kbd><span>Движение</span></div>
+          <div class="helpRow"><kbd>МЫШЬ</kbd><span>Обзор / поворот</span></div>
+          <div class="helpRow"><kbd>ЛКМ</kbd><span>Стрельба</span></div>
+          <div class="helpRow"><kbd>ПКМ / V</kbd><span>Ближний бой</span></div>
+          <div class="helpRow"><kbd>1 — 7</kbd><span>Выбор оружия</span></div>
+          <div class="helpRow"><kbd>КОЛЕСО</kbd><span>Смена оружия</span></div>
+          <div class="helpRow"><kbd>SHIFT</kbd><span>Ускорение</span></div>
+          <div class="helpRow"><kbd>E</kbd><span>Взаимодействие / выход</span></div>
+          <div class="helpRow"><kbd>TAB</kbd><span>Прокачка</span></div>
+          <div class="helpRow"><kbd>ESC</kbd><span>Пауза</span></div>
+          <div class="helpRow"><kbd>M</kbd><span>Карта крупнее</span></div>
+          <div class="helpRow"><kbd>F</kbd><span>Фонарик (атмосфера)</span></div>
+        </div>
+        <p class="hint">Совет: не стой на месте. Импы бросают огненные шары, демоны-гончие бьют в упор, а какодемоны плюются огнём издалека. Используй укрытия и не забывай про ближний бой, когда кончились патроны. WASD работает на любой раскладке. Клик по полю боя захватывает мышь. Полный экран включается кнопкой на главном экране или в настройках (Esc → Настройки). Уровень закрывается только после выполнения всех задач. На финальных уровнях глав без BFG арену не открыть. Вторая глава открывается после прохождения первой на «Кошмаре»: там тебя ждут «Гелиос», криотюрьма, храм пустоты, рельсотрон и Аватар Разлома.</p>
+        <div class="panel-actions"><button data-action="close-help">НАЗАД</button></div>
+      </div>
+    </section>
+
+    <section id="screen-settings" class="screen">
+      <div class="panel">
+        <h2>НАСТРОЙКИ</h2>
+        <label class="sliderRow">ГРОМКОСТЬ <input type="range" id="setVolume" min="0" max="100" value="60"><span id="setVolumeVal">60</span></label>
+        <label class="sliderRow">ЧУВСТВИТЕЛЬНОСТЬ <input type="range" id="setSens" min="20" max="300" value="100"><span id="setSensVal">100</span></label>
+        <div class="panel-actions">
+          <button data-action="settings-back">НАЗАД</button>
+          <button class="ghost" data-action="toggle-sound" id="btnSound2">ЗВУК: ВКЛ</button>
+          <button class="ghost" data-action="fullscreen" id="btnFullscreen2">ПОЛНЫЙ ЭКРАН: ВЫКЛ</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-dead" class="screen">
+      <div class="panel deadPanel">
+        <h2 class="deadTitle">ВЫ ПОГИБЛИ</h2>
+        <p id="deadText" class="muted">Разлом забрал ещё одного.</p>
+        <div class="panel-actions column">
+          <button data-action="respawn">ВОЗРОДИТЬСЯ</button>
+          <button class="ghost" data-action="quit-level">В ГЛАВНОЕ МЕНЮ</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-complete" class="screen">
+      <div class="panel">
+        <div class="storyTag">СЕКТОР ЗАЧИЩЕН</div>
+        <h2 id="completeTitle">УРОВЕНЬ ПРОЙДЕН</h2>
+        <div id="completeStats" class="statsGrid"></div>
+        <p id="completeText" class="accent"></p>
+        <div class="panel-actions"><button data-action="next-level">ДАЛЬШЕ</button></div>
+      </div>
+    </section>
+
+    <section id="screen-victory" class="screen">
+      <div class="panel storyPanel">
+        <div class="storyTag" id="victoryTag">КОНЕЦ ПЕРВОГО КРУГА</div>
+        <h2 id="victoryTitle">РАЗЛОМ ЗАКРЫТ</h2>
+        <div id="victoryText"></div>
+        <div id="victoryStats" class="statsGrid"></div>
+        <div class="panel-actions"><button data-action="title">В ГЛАВНОЕ МЕНЮ</button></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="fatal" class="hidden"><div class="panel"><h2>ОШИБКА</h2><pre id="fatalText"></pre></div></div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/levelgen.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/game.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
